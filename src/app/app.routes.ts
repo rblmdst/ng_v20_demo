@@ -1,3 +1,34 @@
-import { Routes } from '@angular/router';
+import { RedirectFunction, Routes } from '@angular/router';
+import { Home } from './home';
+import { Engineering } from './engineering';
+import { Business } from './business';
+import { Role } from './role';
+import { inject } from '@angular/core';
+import { Team } from './team';
 
-export const routes: Routes = [];
+const redirectoToTeamPage: RedirectFunction = ({ params }) => {
+  const { id } = params;
+  const roleService = inject(Role);
+  if (roleService.isBusiness(id)) {
+    return `business/${id}`;
+  }
+  if (roleService.isEngineering(id)) {
+    return `engineering/${id}`;
+  }
+  return `default-team/${id}`;
+};
+
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: 'home', component: Home },
+  {
+    path: 'team/:id',
+    providers: [Role],
+    // component: TeamComponent,
+    redirectTo: redirectoToTeamPage,
+  },
+  { path: 'default-team/:id', component: Team },
+  { path: 'engineering/:id', component: Engineering },
+  { path: 'business/:id', component: Business },
+];
